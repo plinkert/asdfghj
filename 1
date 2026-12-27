@@ -1,0 +1,57 @@
+Hi Nick,
+
+**First, please check that the Salesforce point reached NICE. I don't see it in the call notes, and it can't wait for tomorrow's call.** The attacker read Salesforce data as a guest, without logging in, through the public page `/apex/ccdcVF`. Our logs end on Dec 16, so the page may still be open. NICE should save the Salesforce event logs today, then close guest access. Details are in my earlier reply.
+
+## 1. Jenkins: does this change items 19 to 24?
+
+**Only partly. I would keep them all open until NICE confirms the points below.** The logs do not support "addressed on Dec 17" for everything (all times ET):
+
+- **nxjenkinsclone (10.1.15.7)** still connected to Perforce on **Dec 18 at 10:09 AM**. After that it disappears from our Perforce log (to Dec 24) and our domain controller log (Dec 18, 4:20 PM to Dec 21, 10:47 AM). This fits a shutdown or isolation on Dec 18.
+- **nxjenkinsmaster (10.1.15.3)** stayed in use. The attacker's `qaautomation` token was replaced on **Dec 18 at 10:43 AM**.
+- **Passwords:** `qa3`, `dev2`, `buildmaster`, `qa2` and `qasql_svc` still logged on successfully after Dec 18, 4:20 PM. The attacker had read all five passwords. We see no password change for them, but our log has a gap from Dec 16 to 18, so NICE may have changed them then. The logons look like normal build work, not the attacker.
+- **`qaautomation`** is refused and locked out, so its domain password was probably changed.
+
+I don't have your numbered list, so I assume items 19 to 24 are the six Jenkins and software actions from my Dec 27 note. Please check the order.
+
+| Action | Status | What NICE should confirm |
+|---|---|---|
+| Image and isolate nxjenkinsclone | Probably isolated Dec 18 | Date and time, and that the **disk and logs were kept**. It must not be rebuilt or wiped before imaging |
+| Replace the key of GitHub App 3556174 | Open | That a **new private key** was created and the old one deleted. Removing the key from the code is not enough. Also what the App read on Dec 17, 4:35 to 5:36 AM |
+| Change passwords of `qa`, `qa3`, `dev2` and the `qaautomation` tokens | Partly done | Date of the last password change for each account. Please add `buildmaster`, `qa2` and `qasql_svc` |
+| Do not use version 12.5.300.229; hold 12.5.201.7219 and 7220 | **No change** | Fixing Jenkins does not show whether the software was changed |
+| Check the Base Snapshot of the build machines | **No change** | That it was not changed since Dec 16 |
+| Remove jobs that print credentials | Closed if the clone stays off | That no such job runs on nxjenkinsmaster |
+
+**Which server is "Dev Build One"?** We can't tell for sure. There are two likely matches:
+- **NXDEVWBLD01**, 10.1.47.200, Windows Server 2019
+- **nxdevlbld01**, 192.168.106.240, Linux
+
+We found no attacker commands sent to either one in the files we hold, and a Sophos scan for the attacker's folders was clean on both. But we have no logs from these servers, and both were still using Perforce on Dec 23. **If NICE handled one on Dec 17, they saw something we have not.** Please ask for the exact host name, what they found, and what they did.
+
+One more question: on Dec 20 at 10:25 AM, the build server VAJENKINSBLD03 reset the password of `svc_ansible_ldap_adm`. Is this normal automation?
+
+## 2. Logs
+
+**Yes, we will start with the nine items and treat the rest of December as second priority.** I suggest this order:
+
+1. Salesforce: Nov 29 to Dec 4, then Dec 17 to now
+2. Domain controllers: AFTDC01 Dec 16 to 18, vaFTNICE-dc01, then sign-in events to now
+3. ServiceNow after Dec 17, all users and all IPs
+4. Results of the server sweep
+5. Jenkins 10.1.15.7: disk image and logs
+6. GitHub web audit log from Dec 17, 7:00 PM
+7. nas3: the three version folders and access logs
+8. Wiser niceprod, Dec 8 to 14 Pacific
+9. Firewall traffic to the known addresses
+
+This order may not match your nine items exactly. If you have a different list, send it to me and I will follow it.
+
+To avoid delays, please ask Rich to:
+- send the nine items **first, in a separate folder**, not mixed with the December logs
+- tell us the **total size** before sending all of December, so we can prepare disk space
+- use original files (EVTX, not CSV) and avoid exports with row limits
+- send a short list with source, dates and time zone for each file
+
+## 3. For tomorrow's call
+
+The wider view of NICE's work would help most as one list: **server or account, what they saw, what they did, date and time, and who did it.** Please also ask for their full list of attacker addresses, and for Ethan's 10 open items.
